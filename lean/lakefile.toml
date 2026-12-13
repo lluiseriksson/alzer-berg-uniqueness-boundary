@@ -1,0 +1,7 @@
+name = "alzer_berg"
+version = "0.1.0"
+defaultTargets = ["AlzerBerg"]
+
+[[lean_lib]]
+name = "AlzerBerg"
+moreLeanArgs = ["-DwarningAsError=true"]
