@@ -48,6 +48,7 @@ First, we prove that for every $-1 < b \le 0$ (including the one-parameter endpo
 The proof combines a self-contained Laplace-Descartes variation-diminishing analysis of $D''_{a,c}(t)$ across three parameter regimes with an exact factorization of $D''_{a,c}(0)$, an algebraic tail reduction on $c \in [3/4, 1)$, and a six-point exact rational Taylor-series staircase paired with three degree-$(4,4)$ Bernstein polynomial certificates (requiring zero numerical quadrature).
 Second, we establish real analyticity of $A(b)$ and $t_b$ on $(-1, 0]$ (including continuation across $b = 0$), prove a new exact partial differential-integral identity for $D_{a,c}(t)$ yielding $A'(0) = 1$ identically, an exact integral formula for $A''(0) < 0$, the sharp global lower bound $A'(b) > 1$ (which improves Krasniqi's global upper bound $A(b) < K_0 + b$ to the sharp tangent bound $A(b) < \astar + b$ on $(-1,0)$), an explicit $b$-dependent upper bound on $A'(b)$, and a unique convexity transition threshold $c_* \in (0, 3/4)$ separating globally convex boundary densities from those with a unique inflection point.
 Third, we derive rigorous endpoint asymptotics at both $b \uparrow 0$ and $b \downarrow -1$, proving that $T(\varepsilon) := 2A(-1+\varepsilon)/\varepsilon$ satisfies $T(\varepsilon) - 3\log T(\varepsilon) + 6/T(\varepsilon) + 18/T(\varepsilon)^2 = \log(1/\varepsilon) + O((\log(1/\varepsilon))^{-3})$ and $t_{-1+\varepsilon} = T(\varepsilon) + O(\varepsilon (\log(1/\varepsilon))^2 \log\log(1/\varepsilon))$ as $\varepsilon = 1+b \downarrow 0$.
+We also turn Krasniqi's existential extension beyond the sufficient line into an explicit global lower bound $A(b) > \astar(1+b) + \frac{2|b|(1+8|b|)}{9} e^{-T_{\max}(b)}$ valid on all of $(-1, 0)$.
 Fourth, we deduce from our unimodality theorem a three-sign, quadrature-free certification criterion and compute certified $50$-digit enclosures for $\astar$, $t_0$, $A''(0)$, $c_*$, the open threshold $\beta(1)$, and a ten-point boundary mesh on $[-0.9, 0]$.
 All finite rational certificates and discrete algebraic cores are independently verified in zero-float exact rational arithmetic, $512$-bit FLINT/Arb ball arithmetic, $55$-digit \texttt{mpmath} quadrature, and pure-\texttt{Init} Lean~4.36.0.
 \end{abstract}
@@ -86,7 +87,7 @@ w_{a,c}(s) = \frac{1}{\pi}\left(\frac{s}{1-s}\right)^{as+c}\sin\bigl(\pi(as+c)\b
 \end{equation}
 and $q_1 = \frac{a}{2} + c$, $q_2 = \frac{a}{3} + \frac{c}{2} + \frac{1}{2}q_1^2$.
 For every $-1 < b \le 0$, the boundary density $D_{A(b),-b}$ is nonnegative on $[0, \infty)$ and attains zero at a nonempty finite set of positive arguments, each of even order at least two~\cite[Theorem~7.1 and Corollary~7.2]{Krasniqi2026}.
-Krasniqi left open Conjecture~9.1~\cite[Conjecture~\texttt{conj:unique-contact}]{Krasniqi2026}, asserting that for every $-1 < b < 0$ the boundary density has a unique positive zero $t_b > 0$ and that this zero is strictly quadratic ($D_{tt}(A(b),-b,t_b) > 0$), together with four explicit follow-up problems in~\cite[Section~9]{Krasniqi2026}:
+Krasniqi left open Conjecture~9.1~\cite[Section~9]{Krasniqi2026}, asserting that for every $-1 < b < 0$ the boundary density has a unique positive zero $t_b > 0$ and that this zero is strictly quadratic ($D_{tt}(A(b),-b,t_b) > 0$), together with four explicit follow-up problems in~\cite[Section~9]{Krasniqi2026}:
 \begin{enumerate}
 \item Prove or disprove Conjecture~9.1 analytically without relying on finite numerical sampling of the boundary density.
 \item Determine the endpoint asymptotics of $A(b)$ and $t_b$ as $b \uparrow 0$ and as $b \downarrow -1$, including the first nontrivial correction to the sufficient line $\astar(1+b)$ near both endpoints.
@@ -94,7 +95,7 @@ Krasniqi left open Conjecture~9.1~\cite[Conjecture~\texttt{conj:unique-contact}]
 \item Determine effective upper and lower bounds for $A'(b)$ depending only on $b$, and whether they yield sharper explicit two-sided bounds for $A(b)$ than those in~\cite[Theorem~7.1]{Krasniqi2026}.
 \end{enumerate}
 
-The purpose of this paper is to resolve Conjecture~9.1 completely and answer all four questions above.
+The purpose of this paper is to prove Conjecture~9.1 completely and address all four follow-up problems above, providing exact answers to Problems~1 through~3 together with explicit two-sided slope and boundary improvements for Problem~4.
 
 \begin{theorem}[Uniqueness and quadratic contact on the full boundary]\label{thm:main-uniqueness}
 For every $-1 < b \le 0$, there exists a unique $t_b > 0$ such that
@@ -130,12 +131,16 @@ and consequently the optimal boundary satisfies the strictly sharper global uppe
 \begin{equation}\label{eq:sharp-tangent-upper}
 A(b) < \astar + b \qquad \text{for all } -1 < b < 0,
 \end{equation}
-improving Krasniqi's linear bound $A(b) < K_0 + b$ everywhere on $(-1, 0)$ with exact tangency at $b = 0$.
+improving Krasniqi's linear bound $A(b) < K_0 + b$ everywhere on $(-1, 0)$ (with exact tangency at $b = 0$) and improving $\min\{K_0 + b,\, 2(1+b) + 2\sqrt{1+b}\}$ on $(b_\times, 0)$, where $b_\times := \astar - 2\sqrt{\astar} \approx -0.7333$.
 Furthermore, letting $j(t) = (1 - e^{-t})/t$ and $k(t) = (1 - (1+t)e^{-t})/t^2$, we have
 \begin{equation}\label{eq:Aprime-upper}
 1 < A'(b) < \frac{j(t_b)}{k(t_b)} = \frac{t_b(e^{t_b} - 1)}{e^{t_b} - 1 - t_b} \le \frac{j(T_{\max}(b))}{k(T_{\max}(b))} < T_{\max}(b) + 2,
 \end{equation}
-for all $-1 < b < 0$, where $T_{\max}(b)$ is the explicit $b$-dependent upper bound in~\eqref{eq:Tmax-def}.
+for all $-1 < b < 0$, where $T_{\max}(b)$ is the explicit $b$-dependent upper bound in~\eqref{eq:Tmax-def}, and the boundary satisfies the explicit global lower improvement
+\begin{equation}\label{eq:sharp-global-lower}
+A(b) > \astar(1 + b) + \frac{2|b|(1 + 8|b|)}{9}\, e^{-t_b} \ge \astar(1 + b) + \frac{2|b|(1 + 8|b|)}{9}\, e^{-T_{\max}(b)}
+\end{equation}
+for all $-1 < b < 0$, making Krasniqi's existential extension~\cite[Proposition~5.2]{Krasniqi2026} explicit across the entire interval $(-1, 0)$.
 \item \emph{Unique convexity transition.} There exists a unique threshold $c_* \in (0, 3/4)$ (namely $c_* = 0.2609156357\ldots$) such that $A(-c_*) = 1 - 2c_* + \sqrt{1 + 4c_*}$.
 For all $b \in [-c_*, 0]$, the boundary density $D_{A(b),-b}$ is strictly convex on $[0, \infty)$; for all $b \in (-1, -c_*)$, it has a unique inflection point $r_b \in (0, t_b)$, being strictly concave on $[0, r_b]$ and strictly convex on $[r_b, \infty)$.
 \end{enumerate}
@@ -422,7 +427,7 @@ and hence $A(-c_k) < a_k$.
 Consequently:
 \begin{enumerate}
 \item For every $c \in [3/10, 3/4]$, $A(-c) < a_{\mathrm{II}}(c)$ (Regime~I or Regime~II).
-\item For every $c \in [0, 3/10]$, either $A(-c) \le a_{\mathrm{II}}(c)$ (Regime~I or Regime~II), or $(A(-c), c)$ lies in one of the three boxes $Q_1, Q_2, Q_3$ of Table~\ref{tab:reg3}, on each of which $D'''_{a,c}(0) > l_3^{\mathrm{up}}(a, c)$ (Regime~III).
+\item For every $c \in [0, 3/10]$, either $A(-c) < a_{\mathrm{II}}(c)$ (Regime~I or Regime~II), or $A(-c) \ge a_{\mathrm{II}}(c)$ and $(A(-c), c)$ lies in $Q_m \cap \{a + c > 2\}$ for one of the three boxes $Q_1, Q_2, Q_3$ of Table~\ref{tab:reg3}, on each of which $D'''_{a,c}(0) > l_3^{\mathrm{up}}(a, c)$ (Regime~III).
 \end{enumerate}
 \end{proposition}
 
@@ -446,7 +451,7 @@ $k$ & $c_k$ & $a_k$ & $t_k$ & $S_{40}(a_k, c_k, t_k)$ & $R_{40}^{\mathrm{up}}$ &
 
 \begin{table}[ht]
 \centering
-\caption{Exact rational Regime~III boxes $Q_m = [a_0, a_1] \times [c_0, c_1]$ on $[0, 3/10]$. On each box, $\min_{i,j} B_{i,j} > M_m > l_3^{\mathrm{rat}} \ge \sup_{Q_m} l_3^{\mathrm{up}}(a, c)$.}\label{tab:reg3}
+\caption{Exact rational Regime~III boxes $Q_m = [a_0, a_1] \times [c_0, c_1]$ on $[0, 3/10]$. On each restricted domain $Q_m \cap \{a + c > 2\}$, $\min_{i,j} B_{i,j}^{(m)} > l_3^{\mathrm{rat}}(Q_m) \ge \sup_{Q_m \cap \{a + c > 2\}} l_3^{\mathrm{up}}(a, c)$.}\label{tab:reg3}
 \smallskip
 \small
 \begin{tabular}{@{}ccccccc@{}}
@@ -480,9 +485,11 @@ Q_1:\quad &(49/25 + 6/25 - 1)^2 = 36/25 \le 37/25 = 1 + 4(3/25),\\
 Q_2:\quad &(191/100 + 12/25 - 1)^2 = 19321/10000 \le 19600/10000 = 1 + 4(6/25),\\
 Q_3:\quad &(47/25 + 3/5 - 1)^2 = 1369/625 \le 1375/625 = 1 + 4(3/10).
 \end{align*}
-Hence for every $c \in [c_0, c_1]$, either $A(-c) \le a_{\mathrm{II}}(c)$ (Regime~I or~II), or $a_0 \le a_{\mathrm{II}}(c_1) \le a_{\mathrm{II}}(c) < A(-c) < a_1$, so $(A(-c), c) \in Q_m$.
+Hence for every $c \in [c_0, c_1]$, either $A(-c) < a_{\mathrm{II}}(c)$ (Regime~I or~II), or $a_0 \le a_{\mathrm{II}}(c_1) \le a_{\mathrm{II}}(c) \le A(-c) < a_1$, so $(A(-c), c) \in Q_m$.
+Moreover, whenever $A(-c) \ge a_{\mathrm{II}}(c)$ we automatically have $A(-c) + c > 2$: for $c \in (0, 1)$, $a_{\mathrm{II}}(c) + c = 1 - c + \sqrt{1 + 4c} > 2$ (as $1 + 4c > (1+c)^2$ since $c < 2$), and at $c = 0$, $A(0) = \astar > 2$~\cite[Proposition~4.1]{Krasniqi2026}.
+Thus every such boundary point lies in $Q_m \cap \{a + c > 2\}$.
 
-It remains to verify $D'''_{a,c}(0) > l_3^{\mathrm{up}}(a, c)$ throughout each rectangle $Q_m = [a_0, a_1] \times [c_0, c_1]$.
+It remains to verify $D'''_{a,c}(0) > l_3^{\mathrm{up}}(a, c)$ throughout $Q_m \cap \{a + c > 2\}$.
 From~\eqref{eq:q-rec} and~\eqref{eq:Dn0}, $D'''_{a,c}(0) = q_1 - 3q_2 + 3q_3 - q_4$ is the explicit degree-$4$ polynomial
 \begin{multline}\label{eq:D3-poly}
 -5760\,D'''_{a,c}(0) = 15a^4 + 120a^3 c - 120a^3 + 360a^2 c^2 - 840a^2 c + 320a^2\\
@@ -494,7 +501,7 @@ D'''_{a,c}(0) = \sum_{i=0}^4 \sum_{j=0}^4 B_{i,j}^{(m)} \binom{4}{i} u^i (1-u)^{
 \]
 Because the Bernstein weights are nonnegative and sum to $1$ on $[0, 1]^2$, $\min_{Q_m} D'''_{a,c}(0) \ge \min_{i,j} B_{i,j}^{(m)}$.
 
-For the upper bound on $l_3^{\mathrm{up}}(a, c)$ across $Q_m$, observe that on $Q_m$:
+For the upper bound on $l_3^{\mathrm{up}}(a, c)$ across $Q_m \cap \{a + c > 2\}$, observe that on $Q_m \cap \{a + c > 2\}$:
 (i) $a \ge a_0 > 1$, and $a \mapsto a e^{-a}$ is strictly decreasing on $[1, \infty)$, so $a e^{-a} \le a_0 e^{-a_0} < a_0 / \sum_{k=0}^{14} (a_0^k / k!)$;
 (ii) $u_2(a, c) = 1 - (2-c)/a$ is strictly increasing in both $a$ and $c$, so $0 < u_2(a, c) \le u_{2,\max} := (a_1 + c_1 - 2)/a_1 < 1$;
 (iii) $5 - a - c \ge 5 - (a_1 + c_1) \ge 5/2$ (since $a_1 + c_1 \le 242/100 < 5/2$ on all three boxes), so $u_2(a, c)^{5-a-c} \le u_{2,\max}^{5/2} \le r_{\mathrm{up}}$, where the rational number $r_{\mathrm{up}} > 0$ in Table~\ref{tab:reg3} satisfies the exact rational inequality $r_{\mathrm{up}}^2 \ge u_{2,\max}^5$;
@@ -509,7 +516,7 @@ Exact rational computation (and kernel-checked verification in \texttt{AlzerBerg
 \begin{proof}[Proof of Theorem~\ref{thm:main-uniqueness}]
 Combine Lemma~\ref{lem:d2-factor} (covering $c \in [3/4, 1)$), Proposition~\ref{prop:staircase} (covering $c \in [0, 3/4]$), and Proposition~\ref{prop:three-regimes}.
 For every $b \in (-1, 0]$ (i.e., $c = -b \in [0, 1)$), the boundary pair $(A(b), -b)$ satisfies $A(b) + (-b) < K_0 < 3$, so $(A(b), -b) \in \Omega$, and falls in Regime~I, II, or III.
-Since $D_{A(b),-b} \ge 0$ on $[0, \infty)$ and vanishes at least once in $(0, \infty)$~\cite[Theorem~7.1 and Proposition~4.1]{Krasniqi2026}, Proposition~\ref{prop:three-regimes} proves that $t_b > 0$ is unique and satisfies $D_t(A(b), -b, t_b) = 0$ and $D_{tt}(A(b), -b, t_b) > 0$.
+Since $D_{A(b),-b} \ge 0$ on $[0, \infty)$ and vanishes at least once in $(0, \infty)$ (by~\cite[Theorem~7.1 and Corollary~7.2]{Krasniqi2026} for $-1 < b < 0$, and by~\cite[Proposition~4.1]{Krasniqi2026} for $b = 0$), Proposition~\ref{prop:three-regimes} proves that $t_b > 0$ is unique and satisfies $D_t(A(b), -b, t_b) = 0$ and $D_{tt}(A(b), -b, t_b) > 0$.
 \end{proof}
 
 \section{Proof of Theorem~\ref{thm:main-analytic}: analyticity, PDE-integral identity, slope bounds, and convexity threshold}\label{sec:proof-analytic}
@@ -528,8 +535,11 @@ At any boundary point $(a, c, t) = (A(-c), c, t_{-c})$ with $c \in [0, 1)$, the 
 because $D_t = 0$ at $t = t_{-c}$.
 By~\cite[Lemma~6.2]{Krasniqi2026}, $\partial_a D(A(-c), c, t_{-c}) = e^{t_{-c}}\partial_a m(A(-c), c, t_{-c}) < 0$ (including at $c = 0$), and by Theorem~\ref{thm:main-uniqueness}, $D_{tt}(A(-c), c, t_{-c}) > 0$.
 Hence the Jacobian determinant is strictly negative at every $c \in [0, 1)$.
-By the real-analytic implicit function theorem, there exist real-analytic functions $(\tilde{a}(c), \tilde{t}(c))$ near each $c_0 \in [0, 1)$ solving $\Phi(\tilde{a}(c), \tilde{t}(c); c) = (0, 0)$.
-For $c_0 \in (0, 1)$, uniqueness of the contact point and continuity of $A(-c)$ identify $\tilde{a}(c) = A(-c)$ and $\tilde{t}(c) = t_{-c}$ (as in~\cite[Proposition~7.4]{Krasniqi2026}); at $c_0 = 0$, the same identification holds for $c \ge 0$ sufficiently small, so $A(b)$ and $t_b$ extend real-analytically across $b = 0$.
+By the real-analytic implicit function theorem, near each $c_0 \in [0, 1)$ there exists a unique real-analytic branch $(\tilde{a}(c), \tilde{t}(c))$ solving $\Phi(\tilde{a}(c), \tilde{t}(c); c) = (0, 0)$ with $(\tilde{a}(c_0), \tilde{t}(c_0)) = (A(-c_0), t_{-c_0})$.
+To identify $(A(-c), t_{-c})$ with $(\tilde{a}(c), \tilde{t}(c))$ for $c$ near $c_0$ (with $c \ge 0$ when $c_0 = 0$), it suffices to verify continuity of $c \mapsto t_{-c}$ at $c_0$.
+Given any sequence $c_n \to c_0$ in $[0, 1)$, the uniform tail positivity of~\cite[Lemma~3.2]{Krasniqi2026} (or the explicit bound~\eqref{eq:Tmax-def} below, which uses only the necessary bounds on $A$ and $D'(t_{-c}) = 0$) confines $\{t_{-c_n}\}$ to a compact interval $[0, T]$.
+Every limit point $t_*$ of $\{t_{-c_n}\}$ satisfies $D(A(-c_0), c_0, t_*) = 0$ by continuity of $A$ and $D$, and $t_* > 0$ since $D(A(-c_0), c_0, 0) > 0$; by uniqueness in Theorem~\ref{thm:main-uniqueness}, $t_* = t_{-c_0}$.
+Hence $t_{-c} \to t_{-c_0}$, so $(A(-c), t_{-c}) = (\tilde{a}(c), \tilde{t}(c))$ locally, proving real analyticity on $(-1, 0)$ and real-analytic continuation across $b = 0$.
 Implicit differentiation of $D(A(-c), c, t_{-c}) = 0$ gives $-A'(-c)\,\partial_a D + \partial_c D = 0$, i.e.,~\eqref{eq:Aprime-formula}.
 
 \emph{(2) Exact PDE-integral identity.}
@@ -579,7 +589,23 @@ Because $m_{A(b),-b} \ge 0$ on $[0, \infty)$, monotone convergence applied to~\e
 For every $-1 < b < 0$, $m_{A(b),-b}$ is continuous, nonnegative, and strictly positive on $(t_b, \infty)$, so $1 - \int_0^{t_b} m_{A(b),-b}(s)\dd s = \int_{t_b}^\infty m_{A(b),-b}(s)\dd s > 0$.
 Since $-b > 0$, $A(b) > 0$, and $-\partial_a D > 0$, equation~\eqref{eq:Aprime-general} gives~\eqref{eq:Aprime-exact-gap}, hence $A'(b) > 1$ for all $b \in (-1, 0)$.
 Integrating $A'(s) > 1$ over $[b, 0]$ yields $A(0) - A(b) > -b$, proving~\eqref{eq:sharp-tangent-upper}.
+Setting $u = \sqrt{1+b} \in (0, 1)$, the crossover $\astar + b = 2(1+b) + 2\sqrt{1+b}$ becomes $u^2 + 2u - (\astar - 1) = 0$, giving $u = \sqrt{\astar} - 1$ and hence $b_\times = u^2 - 1 = \astar - 2\sqrt{\astar} \approx -0.7333$.
 Moreover, at $b = 0$, $1 - \int_0^{t_0} m_{\astar,0}(s)\dd s = e^{-\astar} + \int_{t_0}^\infty m_{\astar,0}(s)\dd s > e^{-\astar} > 0$; dividing $A'(b) - 1$ by $b$ in~\eqref{eq:Aprime-general} and letting $b \uparrow 0$ yields the exact second derivative formula~\eqref{eq:Aprime-zero}, confirming $A''(0) < 0$.
+
+For the explicit global lower bound~\eqref{eq:sharp-global-lower}, fix $-1 < b < 0$ ($c = -b \in (0, 1)$).
+By~\cite[Theorem~5.1, eq.~(5.4)]{Krasniqi2026}, $D_{\astar(1-c), c}(t) \ge \frac{c(1 + 8c)}{9}$ for all $t \ge 0$.
+On the other hand, for every $r \in [\astar(1-c), A(-c)]$, the pair $(r, c)$ is admissible, so $m_{r,c} \ge 0$ on $[0, \infty)$ with $\int_0^\infty m_{r,c}(s)\dd s = 1$.
+Since $0 < k(u) \le k(0) = 1/2$ for all $u \ge 0$, Krasniqi's convolution identity~\cite[Lemma~6.1]{Krasniqi2026} gives
+\[
+-\partial_a m_{r,c}(t) = \int_0^t k(t - s) m_{r,c}(s)\dd s - k(t) < \frac{1}{2}\int_0^t m_{r,c}(s)\dd s < \frac{1}{2},
+\]
+and hence $-\partial_a D_{r,c}(t) < \frac{1}{2} e^t$ for all $t \ge 0$.
+Evaluating at $t = t_b$ (where $D_{A(b),-b}(t_b) = 0$) and integrating in $r$ over $[\astar(1+b), A(b)]$ yields
+\begin{align*}
+\frac{|b|(1 + 8|b|)}{9} &\le D_{\astar(1+b),-b}(t_b) - D_{A(b),-b}(t_b)\\
+&= \int_{\astar(1+b)}^{A(b)} \bigl(-\partial_a D_{r,-b}(t_b)\bigr)\dd r < \frac{1}{2} e^{t_b}\bigl(A(b) - \astar(1+b)\bigr),
+\end{align*}
+proving the first inequality in~\eqref{eq:sharp-global-lower}, while the second follows from $t_b \le T_{\max}(b)$.
 
 For the upper bound~\eqref{eq:Aprime-upper}, recall Krasniqi's convolution identities~\cite[Lemma~6.1]{Krasniqi2026}:
 \[
@@ -600,7 +626,7 @@ t(e^t - 1) - (t + 2)(e^t - 1 - t) = t^2 + 2t + 2 - 2e^t = -2\sum_{n=3}^\infty \f
 so $j(t)/k(t) < t + 2$ for all $t > 0$.
 
 To obtain an explicit upper bound $t_b \le T_{\max}(b)$ depending only on $b$, fix $c = -b \in [0, 1)$, $\varepsilon = 1 - c = 1 + b$, $a = A(b)$, and $s_1 = \varepsilon/a$.
-Since $\astar \varepsilon \le a < \min\{23/10 - c,\, 2\varepsilon + 2\sqrt{\varepsilon}\}$ (using $\astar > 2$ and Witness~1 of Table~\ref{tab:witnesses}), we have $s_1 < 1/2$ and
+Combining~\eqref{eq:sharp-tangent-upper} with $\astar < 23/10$ (Witness~1 of Table~\ref{tab:witnesses}) and~\cite[Proposition~2.2]{Krasniqi2026}, we have $\astar \varepsilon \le a < \min\{23/10 - c,\, 2\varepsilon + 2\sqrt{\varepsilon}\}$; since $\astar > 2$, this gives $s_1 < 1/2$ and
 \begin{equation}\label{eq:s1min}
 s_1 \ge s_{1,\min}(b) := \frac{1 + b}{\min\{23/10 + b,\ 2(1+b) + 2\sqrt{1+b}\}} > 0.
 \end{equation}
@@ -608,20 +634,25 @@ From~\eqref{eq:D-def},
 \[
 D'_{a,c}(t) = (q_1 - q_2) + e^{-a}\int_0^1 (1-s) w_{a,c}(s)\bigl(e^{(1-s)t} - 1\bigr)\dd s.
 \]
-On $[s_1/4, s_1/2]$ (length $s_1/4$), we have $p(s) := as + c \in [c + \varepsilon/4, c + \varepsilon/2]$, so $\sin(\pi p(s)) \ge 2\min(p(s), 1-p(s)) \ge \varepsilon/2$; also $s/(1-s) \in [s_1/4, 1/3) \subset (0, 1)$ gives $(s/(1-s))^{p(s)} \ge s_1/4$, and $1 - s \ge 1 - s_1/2 > 1/2$.
-For $t \ge 2$, $(1-s)t \ge 1$, so $e^{(1-s)t} - 1 \ge (1 - e^{-1}) e^{(1-s)t} \ge \frac{1}{2} e^{(1-s_1/2)t}$.
-Thus the positive lobe $(0, s_1)$ contributes at least $\frac{e^{-a}\varepsilon s_1^2}{128\pi} e^{(1 - s_1/2)t}$.
+On $[s_1/5, 2s_1/5]$ (length $s_1/5$), we have $p(s) := as + c \in [c + \varepsilon/5, c + 2\varepsilon/5]$, so $\sin(\pi p(s)) \ge 2\min(p(s), 1-p(s)) \ge 2\varepsilon/5$; also $s/(1-s) \in [s_1/5, 1/4) \subset (0, 1)$ gives $(s/(1-s))^{p(s)} \ge s_1/5$, and $1 - s \ge 1 - 2s_1/5 > 4/5$.
+For $t \ge 8$, $(1-s)t > 32/5$, so $e^{(1-s)t} - 1 \ge (1 - e^{-32/5}) e^{(1-s)t} > \frac{19}{20} e^{(1-2s_1/5)t}$.
+Thus the positive lobe $(0, s_1)$ contributes at least
+\[
+\frac{152}{12500}\frac{e^{-a}\varepsilon s_1^2}{\pi} e^{(1 - 2s_1/5)t} > \frac{e^{-a}\varepsilon s_1^2}{83\pi} e^{(1 - 2s_1/5)t}.
+\]
 On $(s_1, 1)$, using $(1-s)(e^{(1-s)t} - 1) \le (1-s)^2 t e^{(1-s_1)t}$, $|w_{a,c}(s)| \le \pi^{-1}(1-s)^{-(a+c)}$, and $3 - a - c > 7/10$, the integral over $(s_1, 1)$ has magnitude at most $\frac{10 e^{-a} t}{7\pi} e^{(1-s_1)t}$.
 Moreover, $a + c < 23/10$ implies $q_1 < 33/20$ and $0 < q_2 < 3$, so $|q_1 - q_2| < 3$, and $3\pi e^a < 3\pi e^{23/10} < 100$.
-For $t \ge 2$, since $1 - s_1 > 1/2$, we have $100 e^{-(1-s_1)t} \le 100 e^{-t/2} < 37 < 20 t$, so
+For $t \ge 8$, since $1 - s_1 > 1/2$, we have $100 e^{-(1-s_1)t} \le 100 e^{-4} < 2 \le \frac{1}{4} t$, so $(\frac{10}{7} + \frac{1}{4}) t = \frac{47}{28} t < 2 t$ and
 \[
-\pi e^a e^{-(1-s_1)t} D'_{a,c}(t) > \frac{\varepsilon s_1^2}{128} e^{(s_1/2)t} - 22 t.
+\pi e^a e^{-(1-s_1)t} D'_{a,c}(t) > \frac{\varepsilon s_1^2}{83} e^{(3s_1/5)t} - 2 t.
 \]
-Using $t = \frac{4}{s_1}\cdot\frac{s_1 t}{4} \le \frac{4}{s_1} e^{(s_1/4)t}$, the right-hand side is strictly positive whenever
+Applying $x \le e^{x - 1}$ to $x = s_1 t / 5$ yields $t \le \frac{5}{e s_1} e^{(s_1/5)t} < \frac{2}{s_1} e^{(s_1/5)t}$, so $2t < \frac{4}{s_1} e^{(s_1/5)t}$.
+Hence the right-hand side is strictly positive whenever $t \ge 8$ and $\frac{\varepsilon s_1^2}{83} e^{(2s_1/5)t} \ge \frac{4}{s_1}$, i.e., whenever
 \begin{equation}\label{eq:Tmax-def}
-t > T_{\max}(b) := \frac{4}{s_{1,\min}(b)}\log\!\left(\frac{11264}{(1+b)\,s_{1,\min}(b)^3}\right).
+t > T_{\max}(b) := \frac{5}{2 s_{1,\min}(b)}\log\!\left(\frac{332}{(1+b)\,s_{1,\min}(b)^3}\right).
 \end{equation}
-Since $T_{\max}(b) > 2$ and $D'_{a,c}(t_b) = 0$, we conclude $t_b \le T_{\max}(b)$, establishing~\eqref{eq:Aprime-upper}.
+Since $s_{1,\min}(b) \le 10/23 < 1/2$ implies $T_{\max}(b) > 39 > 8$ and $D'_{a,c}(t_b) = 0$, we conclude $t_b \le T_{\max}(b)$, establishing~\eqref{eq:Aprime-upper}.
+(Note that while $T_{\max}(b)$ is explicit and analytic across $(-1, 0]$, it remains conservative, so integrating $j(T_{\max})/k(T_{\max})$ from $b = 0$ does not itself improve $\astar(1+b)$; the explicit global lower improvement~\eqref{eq:sharp-global-lower} is instead obtained directly from the convolution derivative bound above.)
 
 \emph{(4) Unique convexity transition $c_*$.}
 Define $\Delta(c) := A(-c) - a_{\mathrm{II}}(c)$ for $c \in [0, 1)$.
@@ -666,10 +697,11 @@ Multiply~\eqref{eq:w-eps} by $(1-s)$: the singular denominator $(1-s)^{-1}$ canc
 (1-s)w_{\alpha\varepsilon, 1-\varepsilon}(s) = -\frac{1}{\pi} s \left(\frac{s}{1-s}\right)^{\varepsilon(\alpha s - 1)}\sin\bigl(\pi\varepsilon(\alpha s - 1)\bigr).
 \]
 From~\eqref{eq:D-def}, $D'_{a,1-\varepsilon}(t) = (q_1 - q_2) + e^{-a}\int_0^1 (1-s) w_{\alpha\varepsilon, 1-\varepsilon}(s)\bigl(e^{(1-s)t} - 1\bigr)\dd s$.
-First, $q_1 = 1 + (\alpha/2 - 1)\varepsilon$ and $q_1 - q_2 = O(\varepsilon L)$.
-Second, on $[s_0, 1)$, we have $|\sin(\pi\varepsilon(\alpha s - 1))| \le \pi\varepsilon\alpha$, $(s/(1-s))^{\varepsilon(\alpha s - 1)} \le (1-s)^{-\alpha\varepsilon} \le L^{\alpha\varepsilon} = 1 + O(\varepsilon L \log L)$, and $0 \le e^{(1-s)t} - 1 \le e^3$; integrating over length $1/L$ gives
+First, $q_1 = 1 + (\alpha/2 - 1)\varepsilon$ and $q_1 - q_2 = \varepsilon(1/2 - \alpha/3) + O(\varepsilon^2 L^2) = O(\varepsilon L)$; in particular $D'_{a,1-\varepsilon}(0) = q_1 - q_2 < 0$ for all sufficiently small $\varepsilon > 0$.
+Second, on $[s_0, 1)$, we have $|\sin(\pi\varepsilon(\alpha s - 1))| \le \pi\varepsilon\alpha$, $0 \le (s/(1-s))^{\varepsilon(\alpha s - 1)} \le (1-s)^{-\alpha\varepsilon}$ (since $s < 1$ and $\varepsilon(\alpha s - 1) \le \alpha\varepsilon$), and $0 \le e^{(1-s)t} - 1 \le e^3$.
+Integrating $(1-s)^{-\alpha\varepsilon}$ over $[s_0, 1]$ gives $\int_0^{1/L} u^{-\alpha\varepsilon}\dd u = \frac{L^{-1 + \alpha\varepsilon}}{1 - \alpha\varepsilon} = O(L^{-1})$ (since $\alpha\varepsilon \log L = O(\varepsilon L \log L) \to 0$), so
 \[
-e^{-a}\int_{s_0}^1 (1-s)|w_{\alpha\varepsilon, 1-\varepsilon}(s)|\bigl(e^{(1-s)t} - 1\bigr)\dd s = O(\varepsilon).
+e^{-a}\int_{s_0}^1 (1-s)|w_{\alpha\varepsilon, 1-\varepsilon}(s)|\bigl(e^{(1-s)t} - 1\bigr)\dd s = O(\varepsilon\alpha \cdot L^{-1}) = O(\varepsilon).
 \]
 Third, the $-1$ subtraction on $[0, s_0]$ contributes $O(\varepsilon L)$.
 Fourth, on $[0, s_0]$, compare $(1-s) w_{\alpha\varepsilon, 1-\varepsilon}(s)$ with the exact polynomial $\varepsilon s(1 - \alpha s)$:
@@ -688,12 +720,14 @@ Since $e^{-a} = 1 + O(\varepsilon L)$ and $e^{t/L} = O(1)$, we arrive at the uni
 \begin{equation}\label{eq:Dprime-asymp}
 D'_{a,1-\varepsilon}(t) = \varepsilon e^{-a} e^t \left[\frac{t - 2\alpha}{t^3} + O\!\left(\frac{\varepsilon L \log L}{t^2}\right)\right] + O(\varepsilon L).
 \end{equation}
-In particular, whenever $t = 2\alpha + \delta$ with $e^t \asymp \varepsilon^{-1} L^3$ and $|\delta| \le 1$, the additive $O(\varepsilon L)$ error divided by $\varepsilon e^t$ is $O(L e^{-t}) = O(\varepsilon L^{-2})$, which is strictly smaller than $O(\varepsilon L \log L / t^2) = O(\varepsilon L^{-1}\log L)$.
+In particular, restrict $\alpha$ to the critical band $\frac{1}{2}(L + 2\log L) \le \alpha \le \frac{1}{2}(L + 4\log L)$ (where $\varepsilon e^{2\alpha} \in [L^2, L^4]$) and set $t = 2\alpha + \delta$ with $|\delta| \le 1$.
+Then the additive $O(\varepsilon L)$ error divided by $\varepsilon e^t$ is $O(L e^{-t}) = O(\varepsilon L^{-1})$, which is strictly smaller than $O(\varepsilon L \log L / t^2) = O(\varepsilon L^{-1}\log L)$.
 Thus $D'_{a,1-\varepsilon}(2\alpha - C_1 \varepsilon L^2 \log L) < 0 < D'_{a,1-\varepsilon}(2\alpha + C_1 \varepsilon L^2 \log L)$ for a sufficiently large universal constant $C_1 > 0$.
-Because $(a, 1-\varepsilon)$ lies in Regime~I (so $D''_{a,1-\varepsilon}$ switches sign at most once on $(0, \infty)$, from $-$ to $+$), $D_{a,1-\varepsilon}$ has a unique local and global minimum $t_{\min}(a, \varepsilon)$ on $(0, \infty)$ satisfying
+Because $(a, 1-\varepsilon)$ lies in Regime~I (so $D''_{a,1-\varepsilon}$ switches sign at most once on $(0, \infty)$, from $-$ to $+$) and $D'_{a,1-\varepsilon}(0) = q_1 - q_2 < 0$, $D_{a,1-\varepsilon}$ decreases strictly on $[0, t_{\min}]$ and increases strictly on $[t_{\min}, \infty)$, attaining its unique global minimum on $[0, \infty)$ at $t_{\min}(\alpha\varepsilon, \varepsilon)$ satisfying
 \begin{equation}\label{eq:tmin-loc}
-t_{\min}(\alpha\varepsilon, \varepsilon) = 2\alpha + O\bigl(\varepsilon L^2 \log L\bigr).
+t_{\min}(\alpha\varepsilon, \varepsilon) = 2\alpha + O\bigl(\varepsilon L^2 \log L\bigr)
 \end{equation}
+uniformly for $\alpha \in [\frac{1}{2}(L + 2\log L), \frac{1}{2}(L + 4\log L)]$.
 
 \emph{Step 2: Asymptotic expansion of $D_{a,1-\varepsilon}(t)$ at $t = 2\alpha + O(\varepsilon L^2 \log L)$.}
 Split the integral in~\eqref{eq:D-def} at $s_0 = 1 - 1/L$:
@@ -817,8 +851,9 @@ All computational artifacts are archived in the public MIT-licensed companion re
 To maintain strict logical clarity, we separate what is proved purely analytically in the text from what is checked computationally:
 
 \begin{enumerate}
-\item \emph{Purely analytic results in this manuscript.}
-Lemma~\ref{lem:recurrence-entire} (recurrence, Cauchy majorants, entire extension), Lemma~\ref{lem:taylor-rem} (Taylor remainder bound), Lemma~\ref{lem:laplace-descartes} (Laplace-Descartes variation diminishing), Proposition~\ref{prop:three-regimes} (three-regime uniqueness criterion), Lemma~\ref{lem:d2-factor} (factored $D''(0)$ and analytic tail $c \in [3/4, 1)$), all of Theorem~\ref{thm:main-analytic} (real analyticity, exact PDE-integral identity, $A'(0)=1$, $A''(0)<0$, $A'(b)>1$, $A(b)<\astar+b$, explicit $T_{\max}(b)$, unique $c_*$), all of Theorem~\ref{thm:main-asymptotics} (endpoint asymptotics at $b \uparrow 0$ and $b \downarrow -1$), and Proposition~\ref{prop:unimodality-cert} (three-sign unimodality certification criterion) are proved purely analytically without computer assistance.
+\item \emph{Purely analytic results in this manuscript (zero computer assistance).}
+Lemma~\ref{lem:recurrence-entire} (recurrence, Cauchy majorants, entire extension), Lemma~\ref{lem:taylor-rem} (Taylor remainder bound), Lemma~\ref{lem:laplace-descartes} (Laplace-Descartes variation diminishing), Proposition~\ref{prop:three-regimes} (three-regime uniqueness criterion), Lemma~\ref{lem:d2-factor} (factored $D''(0)$ and analytic tail $c \in [3/4, 1)$), Theorem~\ref{thm:main-analytic}(2) (the exact PDE-integral identity~\eqref{eq:pde-identity}), Theorem~\ref{thm:main-asymptotics}(2) (the left-endpoint asymptotics as $b \downarrow -1$), and Proposition~\ref{prop:unimodality-cert} (three-sign unimodality certification criterion) are proved purely analytically without computer assistance.
+By contrast, Theorem~\ref{thm:main-uniqueness}, Theorem~\ref{thm:main-analytic}(1, 3, 4), and Theorem~\ref{thm:main-asymptotics}(1) are proved analytically modulo the finite exact rational certificates of Proposition~\ref{prop:staircase} (six Taylor witnesses and three degree-$(4,4)$ Bernstein boxes, which enter through uniqueness of $t_b$, Witness~1's bound $\astar < 23/10$, and the Regime~III convexity check on $[0, c_*]$).
 
 \item \emph{Exact rational arithmetic layer (\texttt{verify/verify\_zero\_float.py}).}
 This script passes an automated AST audit confirming $(0, 0, 0)$ floating-point literals, calls, and module imports.
